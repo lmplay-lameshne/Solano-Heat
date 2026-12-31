@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Solano Heat</title>
+<meta name="claude:search" content="Solano Heat is a playable 3D open-world crime and driving game in the browser, made with Three.js. You walk, shoot, drive and drift, run deliveries and escape police in a coastal city with traffic, pedestrians and a day-night cycle. It plays like a third-person sandbox action game, with keyboard, mouse or touch controls.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="game" tabindex="0"></canvas>
+<div id="vignette"></div>
+<div id="hud">
+  <div id="objective"></div>
+  <div id="topRight">
+    <div id="stars"></div>
+    <div id="weapon"><svg id="weaponIcon" viewBox="0 0 64 40"></svg><div><small id="weaponName"></small><span id="ammo"></span></div></div>
+    <div id="money"></div>
+    <div id="clock"></div>
+    <div id="fps"></div>
+  </div>
+  <div id="mapWrap"><canvas id="minimap" width="220" height="220"></canvas><div class="bar"><i id="healthBar"></i></div><div class="bar"><i id="armorBar"></i></div></div>
+  <div id="speedWrap"><canvas id="speedo" width="220" height="220"></canvas></div>
+  <div id="crosshair"><i></i><i></i><i></i><i></i></div>
+  <div id="prompt"></div>
+  <div id="message"></div>
+  <div id="banner"></div>
+</div>
+<div id="touch" hidden>
+  <div id="look"></div>
+  <div id="stick"><i></i></div>
+  <button data-act="fire" style="right:20px;bottom:86px;width:72px;height:72px">FIRE</button>
+  <button data-act="aim" style="right:104px;bottom:120px">AIM</button>
+  <button data-key="Space" style="right:100px;bottom:42px">JUMP<br>BRAKE</button>
+  <button data-key="KeyF" style="right:20px;bottom:172px">CAR</button>
+  <button data-key="KeyQ" style="right:180px;bottom:20px">GUN</button>
+  <button data-key="KeyR" style="right:184px;bottom:92px">LOAD</button>
+  <button data-act="pause" style="right:38%;top:8px;width:40px;height:40px">II</button>
+</div>
+<div id="menu">
+  <div class="panel">
+    <h1>SOLANO<br>HEAT</h1>
+    <p class="sub">An open-world crime and driving sandbox in Porto Solano. Your red car is parked beside you.</p>
+    <button id="play" disabled>Loading</button>
+    <div id="loading">Loading the city<div class="load"><div id="loadBar"></div></div></div>
+    <div class="row">Graphics
+      <button data-quality="high">High</button><button data-quality="medium">Medium</button><button data-quality="low">Low</button>
+      <button id="timeButton">Skip 4 hours</button>
+    </div>
+    <div class="row">World
+      <button data-toggle="golden">Golden hour</button><button data-toggle="rain">Rain</button><button data-toggle="paths">Traffic paths</button>
+    </div>
+    <div class="keys">
+      <div><b>WASD</b>Move or drive</div><div><b>Mouse</b>Look</div>
+      <div><b>Shift</b>Sprint</div><div><b>Space</b>Jump, handbrake</div>
+      <div><b>F or E</b>Enter or exit car</div><div><b>Left click</b>Shoot</div>
+      <div><b>Right click</b>Aim</div><div><b>1, 2, Q</b>Switch weapon</div>
+      <div><b>R</b>Reload</div><div><b>P or Esc</b>Pause</div>
+      <div><b>H</b>Horn</div><div><b>T</b>Golden hour</div>
+      <div><b>V</b>Rain</div><div><b>G</b>Traffic paths</div>
+    </div>
+    <details><summary>Asset credits</summary>
+      <p>Car: "Car Concept" by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, from the Khronos glTF Sample Assets (based on a CC0 model by Unity Fan). Modified: logos, textures and small parts removed, meshes simplified, recoloured.</p>
+      <p>Characters, walk and run animations, HDR skies, brick and water textures: the three.js example assets (characters from Mixamo, skies from Poly Haven). Everything else is generated in code.</p>
+    </details>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
