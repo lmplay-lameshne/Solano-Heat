@@ -24,8 +24,19 @@ jobs:
           New-Item -ItemType Directory -Force -Path "desktop-app\app" | Out-Null
           New-Item -ItemType Directory -Force -Path "release" | Out-Null
 
-          Get-ChildItem -Force | Where-Object {
-            $_.Name -notin @(".git", ".github", "desktop-app", "release", "README.md")
+          $index = Get-ChildItem -Path "." -Recurse -Filter "index.html" -Force |
+            Where-Object { $_.FullName -notmatch '\\(\.git|desktop-app|release)\\' } |
+            Select-Object -First 1
+
+          if (-not $index) {
+            throw "index.html was not found anywhere in the repository."
+          }
+
+          $gameDir = $index.DirectoryName
+          Write-Host "Copying game files from: $gameDir"
+
+          Get-ChildItem -Path $gameDir -Force | Where-Object {
+            $_.Name -notin @(".git", ".github", "desktop-app", "release", "README.md", "build-game.yml")
           } | Copy-Item -Destination "desktop-app\app" -Recurse -Force
 
           @'
@@ -75,6 +86,11 @@ jobs:
                 let filePath = path.join(appDir, safePath === "/" ? "index.html" : safePath);
                 if (!filePath.startsWith(appDir) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
                   filePath = path.join(appDir, "index.html");
+                }
+                if (!fs.existsSync(filePath)) {
+                  res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+                  res.end("Missing index.html in " + appDir);
+                  return;
                 }
                 const ext = path.extname(filePath).toLowerCase();
                 res.writeHead(200, { "Content-Type": mimeTypes[ext] || "application/octet-stream" });
