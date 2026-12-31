@@ -1,0 +1,116 @@
+name: Build Solano Heat Windows Game
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build Windows EXE
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "desktop-app\app" | Out-Null
+          New-Item -ItemType Directory -Force -Path "release" | Out-Null
+
+          Get-ChildItem -Force | Where-Object {
+            $_.Name -notin @(".git", ".github", "desktop-app", "release", "README.md")
+          } | Copy-Item -Destination "desktop-app\app" -Recurse -Force
+
+          @'
+          {
+            "name": "solano-heat",
+            "version": "1.0.0",
+            "main": "main.js",
+            "scripts": {
+              "build": "electron-packager . SolanoHeat --platform=win32 --arch=x64 --out=../release --overwrite"
+            },
+            "devDependencies": {
+              "electron": "^35.0.0",
+              "@electron/packager": "^18.3.6"
+            }
+          }
+          '@ | Set-Content -Path "desktop-app\package.json" -Encoding UTF8
+
+          @'
+          const { app, BrowserWindow } = require("electron");
+          const http = require("http");
+          const fs = require("fs");
+          const path = require("path");
+
+          const appDir = path.join(__dirname, "app");
+          const mimeTypes = {
+            ".html": "text/html; charset=utf-8",
+            ".js": "application/javascript; charset=utf-8",
+            ".css": "text/css; charset=utf-8",
+            ".json": "application/json; charset=utf-8",
+            ".glb": "model/gltf-binary",
+            ".gltf": "model/gltf+json",
+            ".hdr": "application/octet-stream",
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+            ".png": "image/png",
+            ".svg": "image/svg+xml",
+            ".mp3": "audio/mpeg",
+            ".wav": "audio/wav",
+            ".ogg": "audio/ogg"
+          };
+
+          function startServer() {
+            return new Promise((resolve) => {
+              const server = http.createServer((req, res) => {
+                const reqPath = decodeURIComponent((req.url || "/").split("?")[0]);
+                const safePath = path.normalize(reqPath).replace(/^(\.\.[/\\])+/, "");
+                let filePath = path.join(appDir, safePath === "/" ? "index.html" : safePath);
+                if (!filePath.startsWith(appDir) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+                  filePath = path.join(appDir, "index.html");
+                }
+                const ext = path.extname(filePath).toLowerCase();
+                res.writeHead(200, { "Content-Type": mimeTypes[ext] || "application/octet-stream" });
+                fs.createReadStream(filePath).pipe(res);
+              });
+              server.listen(0, "127.0.0.1", () => resolve(server));
+            });
+          }
+
+          let server;
+          app.whenReady().then(async () => {
+            server = await startServer();
+            const port = server.address().port;
+            const win = new BrowserWindow({
+              width: 1280,
+              height: 720,
+              autoHideMenuBar: true,
+              webPreferences: {
+                contextIsolation: true
+              }
+            });
+            win.loadURL(`http://127.0.0.1:${port}/index.html`);
+          });
+
+          app.on("window-all-closed", () => {
+            if (server) server.close();
+            if (process.platform !== "darwin") app.quit();
+          });
+          '@ | Set-Content -Path "desktop-app\main.js" -Encoding UTF8
+
+          Set-Location "desktop-app"
+          npm install
+          npm run build
+
+      - name: Upload playable Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: SolanoHeat-Windows
+          path: release
